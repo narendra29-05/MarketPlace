@@ -16,6 +16,11 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Findly.Domain\Findly.Domain.csproj" />
+    <ProjectReference Include="..\Findly.Application\Findly.Application.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Findly.UnitTests" />
   </ItemGroup>
 
 </Project>

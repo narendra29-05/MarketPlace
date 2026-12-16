@@ -3,12 +3,11 @@ using Asp.Versioning;
 using Autofac;
 using Autofac.Extensions.DependencyInjection;
 using AutoMapper;
-using Findly.Api;
 using Findly.Api.Filters;
+using Findly.Api.Middleware;
 using Findly.Application;
-using Findly.Contracts.Listing.Requests;
+using Findly.Contracts.Requests;
 using Findly.Infrastructure;
-using Findly.Infrastructure.Persistence.Mappings;
 using FluentValidation;
 using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -19,7 +18,6 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Host.UseServiceProviderFactory(new AutofacServiceProviderFactory());
 builder.Host.ConfigureContainer<ContainerBuilder>(container =>
 {
-    container.RegisterModule<WebModule>();
     container.RegisterModule<ApplicationModule>();
     container.RegisterModule<InfrastructureModule>();
 
@@ -34,8 +32,8 @@ builder.Host.ConfigureContainer<ContainerBuilder>(container =>
     // AutoMapper — register all profiles from Application + Infrastructure
     container.Register(_ => new MapperConfiguration(cfg =>
     {
-        cfg.AddMaps(typeof(ApplicationModule).Assembly);       // VendorMappingProfile, ListingMappingProfile
-        cfg.AddMaps(typeof(InfrastructureModule).Assembly);    // DbVendorMappingProfile, DbListingMappingProfile
+        cfg.AddMaps(typeof(ApplicationModule).Assembly);
+        cfg.AddMaps(typeof(InfrastructureModule).Assembly);
     }, NullLoggerFactory.Instance)).SingleInstance();
 
     container.Register(c => c.Resolve<MapperConfiguration>().CreateMapper())
@@ -43,22 +41,29 @@ builder.Host.ConfigureContainer<ContainerBuilder>(container =>
         .SingleInstance();
 });
 
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddCors(options => options.AddPolicy("frontend", policy => policy
+    .WithOrigins("http://localhost:5173")
+    .AllowAnyHeader()
+    .AllowAnyMethod()));
 builder.Services.AddOpenApi();
 builder.Services.AddControllers(options =>
     options.Filters.Add<FluentValidationFilter>());
 builder.Services.AddValidatorsFromAssemblyContaining<CreateListingRequest>();
 builder.Services.AddApiVersioning(options =>
 {
-    options.DefaultApiVersion                   = new ApiVersion(1, 0);
+    options.DefaultApiVersion = new ApiVersion(1, 0);
     options.AssumeDefaultVersionWhenUnspecified = true;
-    options.ReportApiVersions                   = true;
+    options.ReportApiVersions = true;
 }).AddApiExplorer(options =>
 {
-    options.GroupNameFormat           = "'v'VVV";
+    options.GroupNameFormat = "'v'VVV";
     options.SubstituteApiVersionInUrl = true;
 });
 
 var app = builder.Build();
+
+app.UseMiddleware<ExceptionHandlingMiddleware>();
 
 if (app.Environment.IsDevelopment())
 {
@@ -69,6 +74,10 @@ if (app.Environment.IsDevelopment())
 
 if (!app.Environment.IsDevelopment())
     app.UseHttpsRedirection();
-app.UseAuthorization();
+
+app.UseCors("frontend");
 app.MapControllers();
 app.Run();
+
+// Exposes the implicit Program class to WebApplicationFactory in integration tests.
+public partial class Program { }

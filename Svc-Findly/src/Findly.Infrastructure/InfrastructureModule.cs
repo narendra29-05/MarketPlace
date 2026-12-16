@@ -1,4 +1,5 @@
 using Autofac;
+using Findly.Domain.Repositories;
 using Findly.Infrastructure.Persistence;
 
 namespace Findly.Infrastructure;
@@ -14,6 +15,10 @@ public class InfrastructureModule : Module
         builder.RegisterAssemblyTypes(typeof(InfrastructureModule).Assembly)
             .Where(t => t.Name.EndsWith("Repository"))
             .AsImplementedInterfaces()
+            .InstancePerLifetimeScope();
+
+        builder.RegisterType<UnitOfWork>()
+            .As<IUnitOfWork>()
             .InstancePerLifetimeScope();
     }
 }

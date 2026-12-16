@@ -1,7 +1,8 @@
 using Asp.Versioning;
-using Findly.Application.Listings.Interfaces;
+using Findly.Application.Interfaces;
 using Findly.Contracts.Common;
-using Findly.Contracts.Listing.Requests;
+using Findly.Contracts.Requests;
+using Findly.Domain.Enums;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Findly.Api.Controllers.V1;
@@ -20,11 +21,12 @@ public class ListingController : ControllerBase
 
     [HttpGet]
     public async Task<IActionResult> GetAll(
-        [FromQuery] int page     = 1,
+        [FromQuery] int page = 1,
         [FromQuery] int pageSize = 10,
+        [FromQuery] ListingStatus? status = null,
         CancellationToken cancellationToken = default)
     {
-        var listings = await _listingService.GetAllAsync(page, pageSize, cancellationToken);
+        var listings = await _listingService.GetAllAsync(page, pageSize, status, cancellationToken);
         return Ok(listings);
     }
 
@@ -41,7 +43,7 @@ public class ListingController : ControllerBase
         CancellationToken cancellationToken = default)
     {
         var listing = await _listingService.CreateAsync(request, cancellationToken);
-        return CreatedAtAction(nameof(GetById), new { id = listing.Id }, listing);
+        return CreatedAtAction(nameof(GetById), new { id = listing.Id, version = "1.0" }, listing);
     }
 
     [HttpPut("{id:int}")]
@@ -62,12 +64,9 @@ public class ListingController : ControllerBase
     }
 
     [HttpPost("{id:int}/approve")]
-    public async Task<IActionResult> Approve(
-        int id,
-        [FromBody] UpdatedByRequest request,
-        CancellationToken cancellationToken = default)
+    public async Task<IActionResult> Approve(int id, CancellationToken cancellationToken = default)
     {
-        var listing = await _listingService.ApproveAsync(id, request.UpdatedBy, cancellationToken);
+        var listing = await _listingService.ApproveAsync(id, cancellationToken);
         return Ok(listing);
     }
 
@@ -77,17 +76,21 @@ public class ListingController : ControllerBase
         [FromBody] RejectRequest request,
         CancellationToken cancellationToken = default)
     {
-        var listing = await _listingService.RejectAsync(id, request.Reason, request.UpdatedBy, cancellationToken);
+        var listing = await _listingService.RejectAsync(id, request.Reason, cancellationToken);
         return Ok(listing);
     }
 
     [HttpPost("{id:int}/archive")]
-    public async Task<IActionResult> Archive(
-        int id,
-        [FromBody] UpdatedByRequest request,
-        CancellationToken cancellationToken = default)
+    public async Task<IActionResult> Archive(int id, CancellationToken cancellationToken = default)
     {
-        var listing = await _listingService.ArchiveAsync(id, request.UpdatedBy, cancellationToken);
+        var listing = await _listingService.ArchiveAsync(id, cancellationToken);
+        return Ok(listing);
+    }
+
+    [HttpPost("{id:int}/restore")]
+    public async Task<IActionResult> Restore(int id, CancellationToken cancellationToken = default)
+    {
+        var listing = await _listingService.RestoreAsync(id, cancellationToken);
         return Ok(listing);
     }
 }

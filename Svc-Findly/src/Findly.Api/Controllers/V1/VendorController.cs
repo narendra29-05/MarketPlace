@@ -1,7 +1,8 @@
 using Asp.Versioning;
-using Findly.Application.Vendors.Interfaces;
+using Findly.Application.Interfaces;
 using Findly.Contracts.Common;
-using Findly.Contracts.Vendor.Requests;
+using Findly.Contracts.Requests;
+using Findly.Domain.Enums;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Findly.Api.Controllers.V1;
@@ -20,11 +21,12 @@ public class VendorController : ControllerBase
 
     [HttpGet]
     public async Task<IActionResult> GetAll(
-        [FromQuery] int page     = 1,
+        [FromQuery] int page = 1,
         [FromQuery] int pageSize = 10,
+        [FromQuery] VendorStatus? status = null,
         CancellationToken cancellationToken = default)
     {
-        var vendors = await _vendorService.GetAllAsync(page, pageSize, cancellationToken);
+        var vendors = await _vendorService.GetAllAsync(page, pageSize, status, cancellationToken);
         return Ok(vendors);
     }
 
@@ -41,7 +43,7 @@ public class VendorController : ControllerBase
         CancellationToken cancellationToken = default)
     {
         var vendor = await _vendorService.CreateAsync(request, cancellationToken);
-        return CreatedAtAction(nameof(GetById), new { id = vendor.Id }, vendor);
+        return CreatedAtAction(nameof(GetById), new { id = vendor.Id, version = "1.0" }, vendor);
     }
 
     [HttpPut("{id:int}")]
@@ -63,12 +65,9 @@ public class VendorController : ControllerBase
     }
 
     [HttpPost("{id:int}/verify")]
-    public async Task<IActionResult> Verify(
-        int id,
-        [FromBody] UpdatedByRequest request,
-        CancellationToken cancellationToken = default)
+    public async Task<IActionResult> Verify(int id, CancellationToken cancellationToken = default)
     {
-        var vendor = await _vendorService.VerifyAsync(id, request.UpdatedBy, cancellationToken);
+        var vendor = await _vendorService.VerifyAsync(id, cancellationToken);
         return Ok(vendor);
     }
 
@@ -78,7 +77,7 @@ public class VendorController : ControllerBase
         [FromBody] RejectRequest request,
         CancellationToken cancellationToken = default)
     {
-        var vendor = await _vendorService.RejectAsync(id, request.Reason, request.UpdatedBy, cancellationToken);
+        var vendor = await _vendorService.RejectAsync(id, request.Reason, cancellationToken);
         return Ok(vendor);
     }
 }
