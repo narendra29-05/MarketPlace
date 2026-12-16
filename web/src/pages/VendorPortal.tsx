@@ -78,7 +78,7 @@ function OnboardingForm({ onCreated }: { onCreated: () => void }) {
             <input type="email" required value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} />
           </Field>
           <Field label="Phone">
-            <input required value={form.phone} onChange={e => setForm({ ...form, phone: e.target.value })} placeholder="+14155550101" />
+            <input required value={form.phone} onChange={e => setForm({ ...form, phone: e.target.value })} placeholder="+1 415 555 0101" />
           </Field>
         </div>
         <div className="form-row">
@@ -583,11 +583,7 @@ export default function VendorPortalPage() {
         ))}
       </div>
       {tab === "profile" && (
-        <ProfileTab
-          vendor={vendor}
-          missing={missing}
-          onCreated={loadProfile}
-        />
+        <ProfileTab vendor={vendor} missing={missing} onCreated={loadProfile} />
       )}
       {tab === "listings" && <ListingsTab />}
       {tab === "leads" && <LeadsTab />}

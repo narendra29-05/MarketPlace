@@ -1,8 +1,7 @@
 using AutoMapper;
 using Findly.Application;
-using Findly.Application.Common.Interfaces;
-using Findly.Application.Listings.Services;
-using Findly.Contracts.Listing.Requests;
+using Findly.Application.Services;
+using Findly.Contracts.Requests;
 using Findly.Domain.Entities;
 using Findly.Domain.Enums;
 using Findly.Domain.Repositories;
@@ -17,7 +16,6 @@ public class ListingServiceTests
     private readonly IVendorRepository _vendorRepository = Substitute.For<IVendorRepository>();
     private readonly ICategoryRepository _categoryRepository = Substitute.For<ICategoryRepository>();
     private readonly IUserRepository _userRepository = Substitute.For<IUserRepository>();
-    private readonly ICurrentUser _currentUser = Substitute.For<ICurrentUser>();
     private readonly ListingService _service;
 
     public ListingServiceTests()
@@ -26,13 +24,13 @@ public class ListingServiceTests
             cfg => cfg.AddMaps(typeof(ApplicationModule).Assembly),
             NullLoggerFactory.Instance).CreateMapper();
 
-        _currentUser.UserId.Returns(5);
-        _currentUser.VendorId.Returns(1);
-        _currentUser.IsAdmin.Returns(false);
-        _currentUser.AuditName.Returns("vera@acme.io");
+        // The fixed local identity resolves its vendor from the seeded Users row.
+        var owner = User.Create("Findly", "Admin", LocalIdentity.Email, "hash", UserRole.Admin, "t");
+        owner.LinkVendor(1, "t");
+        _userRepository.GetByIdAsync(LocalIdentity.UserId, Arg.Any<CancellationToken>()).Returns(owner);
 
         _service = new ListingService(
-            _listingRepository, _vendorRepository, _categoryRepository, _userRepository, _currentUser, mapper);
+            _listingRepository, _vendorRepository, _categoryRepository, _userRepository, mapper);
     }
 
     private static Vendor NewVendor(bool verified)
@@ -65,9 +63,8 @@ public class ListingServiceTests
     [Fact]
     public async Task Create_without_vendor_profile_throws()
     {
-        _currentUser.VendorId.Returns((int?)null);
         var buyer = User.Create("Bob", "Buyer", "bob@corp.io", "hash", UserRole.Buyer, "t");
-        _userRepository.GetByIdAsync(5, Arg.Any<CancellationToken>()).Returns(buyer);
+        _userRepository.GetByIdAsync(LocalIdentity.UserId, Arg.Any<CancellationToken>()).Returns(buyer);
 
         await Assert.ThrowsAsync<InvalidOperationException>(() => _service.CreateAsync(Request()));
     }
@@ -83,30 +80,8 @@ public class ListingServiceTests
     }
 
     [Fact]
-    public async Task Update_of_another_vendors_listing_throws()
+    public async Task Archive_sets_status_archived()
     {
-        var otherVendorsListing = Listing.Create(
-            "Other", "other", "d", "https://o.io", vendorId: 99, PricingType.Free, "t",
-            null, null, null, null, null, null, null, false, null);
-        _listingRepository.GetByIdAsync(3, Arg.Any<CancellationToken>()).Returns(otherVendorsListing);
-
-        var update = new UpdateListingRequest
-        {
-            Name = "X",
-            Slug = "x",
-            ShortDescription = "d",
-            WebsiteUrl = "https://x.io",
-            PricingType = PricingType.Free,
-            CategoryIds = [1]
-        };
-
-        await Assert.ThrowsAsync<UnauthorizedAccessException>(() => _service.UpdateAsync(3, update));
-    }
-
-    [Fact]
-    public async Task Admin_bypasses_ownership_on_archive()
-    {
-        _currentUser.IsAdmin.Returns(true);
         var listing = Listing.Create(
             "Other", "other", "d", "https://o.io", vendorId: 99, PricingType.Free, "t",
             null, null, null, null, null, null, null, false, null);

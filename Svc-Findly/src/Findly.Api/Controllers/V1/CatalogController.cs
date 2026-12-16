@@ -1,6 +1,6 @@
 using Asp.Versioning;
-using Findly.Application.Catalog.Interfaces;
-using Findly.Contracts.Catalog.Requests;
+using Findly.Application.Interfaces;
+using Findly.Contracts.Requests;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Findly.Api.Controllers.V1;

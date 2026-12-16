@@ -1,18 +1,18 @@
-import type { ReactNode } from "react";
+import { type ReactNode } from "react";
 import type { ListingSummary } from "./api";
 
 /* ---------- deterministic tile color from a name ---------- */
 
 // Flat, muted product-identity palette — colorful enough to distinguish,
-// desaturated enough to sit quietly under the iris "Silk" system.
+// desaturated enough to sit quietly on the warm "Meridian" canvas.
 const TILE_COLORS = [
-  "#5b54d6", // iris
-  "#0e7490", // teal
-  "#b0641f", // ochre
+  "#4a55c9", // iris
+  "#b8503e", // terracotta
+  "#0e7a52", // green
+  "#a8690e", // amber
   "#a3437c", // plum
-  "#178f5f", // green
   "#475069", // slate
-  "#8a5a2b", // umber
+  "#0e7490", // teal
 ];
 
 function gradientFor(name: string): string {

@@ -1,5 +1,5 @@
-using Findly.Contracts.Listing.Requests;
-using Findly.Contracts.Listing.Validators;
+using Findly.Contracts.Requests;
+using Findly.Contracts.Validators;
 using Findly.Domain.Enums;
 
 namespace Findly.UnitTests.Validators;

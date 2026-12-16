@@ -93,6 +93,11 @@ public class MarketplaceFlowTests
 
         var invalidJump = await client.PostAsJsonAsync($"/api/v1/vendor-portal/leads/{leadId}/status", new { status = 4 });
         Assert.Equal(HttpStatusCode.Conflict, invalidJump.StatusCode);
+
+        // cleanup: the suite runs against the shared dev database — remove the
+        // published listing so test products never pile up in the public catalog
+        var cleanup = await client.DeleteAsync($"/api/v1/listings/{listingId}");
+        Assert.Equal(HttpStatusCode.NoContent, cleanup.StatusCode);
     }
 
     /// <summary>Returns the local user's vendor id, creating the profile on first run.</summary>

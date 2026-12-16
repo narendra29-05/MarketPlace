@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { Link, NavLink, Route, Routes, useNavigate } from "react-router-dom";
 import { useAuth } from "./auth";
 import { useCompare } from "./compare";
@@ -8,26 +8,6 @@ import CatalogPage from "./pages/Catalog";
 import ComparePage from "./pages/Compare";
 import ListingDetailPage from "./pages/ListingDetail";
 import VendorPortalPage from "./pages/VendorPortal";
-
-const THEME_KEY = "findly.theme";
-
-function loadTheme(): string {
-  const stored = localStorage.getItem(THEME_KEY);
-  if (stored === "dark" || stored === "midnight") return "dark";
-  return "light";
-}
-
-function useTheme() {
-  const [theme, setTheme] = useState<string>(loadTheme);
-
-  useEffect(() => {
-    if (theme === "dark") document.documentElement.dataset.theme = "dark";
-    else delete document.documentElement.dataset.theme;
-    localStorage.setItem(THEME_KEY, theme);
-  }, [theme]);
-
-  return { theme, toggle: () => setTheme(current => (current === "dark" ? "light" : "dark")) };
-}
 
 function Brand() {
   return (
@@ -40,7 +20,6 @@ function Brand() {
 
 function ProfileMenu() {
   const { user } = useAuth();
-  const { theme, toggle } = useTheme();
   const [open, setOpen] = useState(false);
 
   return (
@@ -58,10 +37,6 @@ function ProfileMenu() {
             <div className="mail">{user.email}</div>
             <span className="rolebadge">Local</span>
           </div>
-          <button className="menu-item" onClick={toggle}>
-            Theme
-            <span>{theme === "dark" ? "☀" : "☾"}</span>
-          </button>
         </div>
       )}
     </span>
@@ -131,8 +106,8 @@ function Footer() {
         <div className="footer-cta">
           <h4>List your product</h4>
           <p>
-            Reach buyers at the exact moment they're comparing options. Set up your vendor profile
-            and publish your first listing today.
+            Reach buyers at the exact moment they're comparing options. Register as a vendor and
+            publish your first listing today.
           </p>
           <Link to="/vendor" className="btn btn-primary btn-sm">
             Become a vendor →

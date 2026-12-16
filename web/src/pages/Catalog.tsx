@@ -12,51 +12,28 @@ const SORTS: Array<[string, string]> = [
   ["4", "Name A–Z"],
 ];
 
-function Leaderboard({ leaders }: { leaders: ListingSummary[] }) {
-  if (leaders.length === 0) return null;
-  return (
-    <aside className="hero-panel">
-      <div className="hero-panel-head">
-        <h3>Top rated right now</h3>
-        <span>Live</span>
-      </div>
-      {leaders.map((listing, index) => (
-        <Link to={`/l/${listing.slug}`} className="leader" key={listing.id}>
-          <span className="leader-rank">{index + 1}</span>
-          <LogoTile name={listing.name} />
-          <span>
-            <div className="leader-name">{listing.name}</div>
-            <div className="leader-cat">{listing.categories[0]?.name ?? "Software"}</div>
-            <div className="leader-stars">
-              <Stars value={listing.averageRating} />
-            </div>
-          </span>
-          <span className="leader-score">{Number(listing.averageRating).toFixed(1)}</span>
-        </Link>
-      ))}
-      <div className="hero-panel-foot">
-        <a href="#results">See the full ranking ↓</a>
-      </div>
-    </aside>
-  );
-}
+const RIBBON = [
+  "Scored by verified reviews",
+  "No sponsorships, no pay-to-rank",
+  "Compare products side by side",
+  "Free for buyers, honest with vendors",
+];
 
 function Hero({
   categories,
-  productCount,
-  leaders,
+  top,
   notice,
   onSearch,
   onCategory,
 }: {
   categories: Category[];
-  productCount: number | null;
-  leaders: ListingSummary[];
+  top: ListingSummary[];
   notice: string | null;
   onSearch: (term: string) => void;
   onCategory: (slug: string) => void;
 }) {
   const [term, setTerm] = useState("");
+  const ranked = top.filter(listing => listing.reviewCount > 0).slice(0, 4);
 
   function submit(event: FormEvent) {
     event.preventDefault();
@@ -64,16 +41,17 @@ function Hero({
   }
 
   return (
+    <>
     <div className="hero-band">
       <div className="hero-inner">
-        <div>
+        <div className="hero-copy">
           <div className="hero-eyebrow">Software comparison platform</div>
           <h1>
             Choose software on <span className="grad">evidence</span>, not ads.
           </h1>
           <p className="hero-sub">
-            Every product on Findly is scored by verified reviews across the three things buyers
-            actually argue about — features, value for money, and support.
+            Every product is scored by verified reviews across the three things buyers actually argue
+            about — features, value for money, and support.
           </p>
 
           <form className="hero-search" onSubmit={submit}>
@@ -88,21 +66,6 @@ function Hero({
 
           {notice && <div className="hero-notice">{notice}</div>}
 
-          <div className="hero-stats">
-            <div className="hero-stat">
-              <div className="stat-num">{productCount ?? "—"}</div>
-              <div className="stat-label">Products listed</div>
-            </div>
-            <div className="hero-stat">
-              <div className="stat-num">{categories.length || "—"}</div>
-              <div className="stat-label">Categories</div>
-            </div>
-            <div className="hero-stat">
-              <div className="stat-num">3</div>
-              <div className="stat-label">Rating dimensions</div>
-            </div>
-          </div>
-
           {categories.length > 0 && (
             <div className="hero-cats">
               {categories.slice(0, 8).map(category => (
@@ -114,9 +77,49 @@ function Hero({
           )}
         </div>
 
-        <Leaderboard leaders={leaders} />
+        {ranked.length > 0 && (
+          <aside className="hero-panel">
+            <div className="hp-head">
+              <span className="hp-kicker">Top rated right now</span>
+              <span className="hp-live">Live</span>
+            </div>
+            {ranked.map((listing, index) => (
+              <Link to={`/l/${listing.slug}`} className="hp-row" key={listing.id}>
+                <span className="hp-rank">{index + 1}</span>
+                <LogoTile name={listing.name} />
+                <span className="hp-name">
+                  {listing.name}
+                  <span className="hp-cat">{listing.categories[0]?.name ?? "Uncategorized"}</span>
+                </span>
+                <span className="hp-score">
+                  <b>{Number(listing.averageRating).toFixed(1)}</b>
+                  <span className="hp-track">
+                    <span
+                      className="hp-fill"
+                      style={{ width: `${(Number(listing.averageRating) / 5) * 100}%` }}
+                    />
+                  </span>
+                  <span className="hp-proof">
+                    {listing.reviewCount} review{listing.reviewCount === 1 ? "" : "s"}
+                  </span>
+                </span>
+              </Link>
+            ))}
+            <a className="hp-more" href="#results">
+              See all products →
+            </a>
+          </aside>
+        )}
       </div>
     </div>
+    <div className="ribbon" aria-hidden>
+      <div className="ribbon-track">
+        {RIBBON.map(text => (
+          <span key={text}>{text}</span>
+        ))}
+      </div>
+    </div>
+    </>
   );
 }
 
@@ -188,69 +191,6 @@ function CategoryShowcase({ categories, initialSlug }: { categories: Category[];
   );
 }
 
-/* Findly's answer to the G2 Grid: satisfaction (x) vs review volume (y), real data. */
-function EvidenceMap({ listings }: { listings: ListingSummary[] }) {
-  const rated = listings.filter(listing => listing.reviewCount > 0);
-  if (rated.length < 2) return null;
-
-  const maxReviews = Math.max(...rated.map(listing => listing.reviewCount));
-
-  return (
-    <section className="section">
-      <div className="section-head">
-        <div className="section-eyebrow">The evidence map</div>
-        <h2>Where every product really stands.</h2>
-        <p>
-          Buyer satisfaction against review volume — the further top-right, the more proof behind
-          the score. No sponsorships, no weighting, just reviews.
-        </p>
-      </div>
-      <div className="map-card">
-        <div className="map-frame">
-          <div className="map-ylab">Review volume →</div>
-          <div className="map-plot">
-            <span className="map-quad tl">Crowd-tested</span>
-            <span className="map-quad tr">Proven leaders</span>
-            <span className="map-quad bl">Emerging</span>
-            <span className="map-quad br">Hidden gems</span>
-            {(() => {
-              // Fan out marks that would land on the exact same spot.
-              const occupied: Record<string, number> = {};
-              return rated.map(listing => {
-                let x = Math.min(94, Math.max(6, (Number(listing.averageRating) / 5) * 100 - 4));
-                let y = Math.min(88, Math.max(8, (listing.reviewCount / maxReviews) * 76 + 6));
-                const key = `${Math.round(x)}:${Math.round(y)}`;
-                const stacked = occupied[key] ?? 0;
-                occupied[key] = stacked + 1;
-                x = Math.max(6, x - stacked * 6);
-                y = Math.min(88, y + (stacked % 2 === 1 ? 7 : 0));
-                return { listing, x, y };
-              });
-            })().map(({ listing, x, y }) => {
-              return (
-                <Link
-                  to={`/l/${listing.slug}`}
-                  className="map-dot"
-                  key={listing.id}
-                  style={{ left: `${x}%`, bottom: `${y}%` }}
-                  title={`${listing.name} — ${Number(listing.averageRating).toFixed(1)}/5 from ${listing.reviewCount} review${listing.reviewCount === 1 ? "" : "s"}`}
-                >
-                  <LogoTile name={listing.name} />
-                  <span>{listing.name}</span>
-                </Link>
-              );
-            })}
-          </div>
-          <div className="map-xlab">Buyer satisfaction →</div>
-        </div>
-        <p className="map-note">
-          {rated.length} rated products plotted · updates live as reviews are approved
-        </p>
-      </div>
-    </section>
-  );
-}
-
 /* G2-style dual CTA, Findly voice. */
 function CtaBand() {
   return (
@@ -286,7 +226,6 @@ export default function CatalogPage() {
   const navigate = useNavigate();
   const [notice, setNotice] = useState<string | null>(null);
   const [categories, setCategories] = useState<Category[]>([]);
-  const [leaders, setLeaders] = useState<ListingSummary[]>([]);
   const [allListings, setAllListings] = useState<ListingSummary[]>([]);
   const [result, setResult] = useState<Paged<ListingSummary> | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -312,10 +251,7 @@ export default function CatalogPage() {
     api.get<Category[]>("/catalog/categories").then(setCategories).catch(() => {});
     api
       .get<Paged<ListingSummary>>("/catalog/listings?sortBy=1&pageSize=50")
-      .then(top => {
-        setLeaders(top.items.slice(0, 3));
-        setAllListings(top.items);
-      })
+      .then(top => setAllListings(top.items))
       .catch(() => {});
   }, []);
 
@@ -362,8 +298,7 @@ export default function CatalogPage() {
     <>
       <Hero
         categories={categories}
-        productCount={result?.totalCount ?? null}
-        leaders={leaders}
+        top={allListings}
         notice={notice}
         onSearch={term => {
           setNotice(null);
@@ -377,8 +312,16 @@ export default function CatalogPage() {
 
       <div className="catalog" id="results">
         <aside className="rail">
+          <div className="rail-head">
+            <h2>Filters</h2>
+            {hasFilters && (
+              <button className="rail-clear" onClick={() => setParams(new URLSearchParams())}>
+                Clear all
+              </button>
+            )}
+          </div>
           <div className="rail-inner">
-            <div>
+            <div className="rail-sec">
               <h3>Category</h3>
               <select value={categorySlug} onChange={event => setParam("category", event.target.value || null)}>
                 <option value="">All categories</option>
@@ -389,43 +332,50 @@ export default function CatalogPage() {
                 ))}
               </select>
             </div>
-            <div>
+            <div className="rail-sec">
               <h3>Pricing</h3>
-              {Object.entries(PRICING).map(([value, label]) => (
-                <label key={value}>
-                  <input
-                    type="radio"
-                    name="pricing"
-                    checked={pricingType === value}
-                    onChange={() => setParam("pricing", value)}
-                  />
-                  {label}
-                </label>
-              ))}
-              <label>
-                <input type="radio" name="pricing" checked={pricingType === ""} onChange={() => setParam("pricing", null)} />
-                Any
-              </label>
+              <div className="fchip-grid">
+                <button className={`fchip${pricingType === "" ? " active" : ""}`} onClick={() => setParam("pricing", null)}>
+                  Any
+                </button>
+                {Object.entries(PRICING).map(([value, label]) => (
+                  <button
+                    key={value}
+                    className={`fchip${pricingType === value ? " active" : ""}`}
+                    onClick={() => setParam("pricing", value)}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
             </div>
-            <div>
+            <div className="rail-sec">
               <h3>Rating</h3>
-              <select value={minRating} onChange={event => setParam("minRating", event.target.value || null)}>
-                <option value="">Any rating</option>
-                <option value="4">4.0 and up</option>
-                <option value="3">3.0 and up</option>
-              </select>
+              <div className="fchip-grid cols-3">
+                {[
+                  ["", "Any"],
+                  ["4", "4.0+"],
+                  ["3", "3.0+"],
+                ].map(([value, label]) => (
+                  <button
+                    key={value}
+                    className={`fchip${minRating === value ? " active" : ""}`}
+                    onClick={() => setParam("minRating", value || null)}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
             </div>
-            <div>
-              <label>
-                <input type="checkbox" checked={freeTrial} onChange={event => setParam("trial", event.target.checked ? "1" : null)} />
-                Free trial available
-              </label>
-            </div>
-            {hasFilters && (
-              <button className="btn btn-ghost btn-sm clear" onClick={() => setParams(new URLSearchParams())}>
-                Clear all filters
-              </button>
-            )}
+            <label className="switch-row">
+              <span>Free trial only</span>
+              <input type="checkbox" checked={freeTrial} onChange={event => setParam("trial", event.target.checked ? "1" : null)} />
+              <span className="switch" aria-hidden />
+            </label>
+          </div>
+          <div className="rail-foot">
+            <b>{result ? result.totalCount : "—"}</b>{" "}
+            {result?.totalCount === 1 ? "product matches" : "products match"}
           </div>
         </aside>
 
@@ -493,8 +443,7 @@ export default function CatalogPage() {
         </section>
       </div>
 
-      <CategoryShowcase categories={categories} initialSlug={leaders[0]?.categories[0]?.slug} />
-      <EvidenceMap listings={allListings} />
+      <CategoryShowcase categories={categories} initialSlug={allListings[0]?.categories[0]?.slug} />
       <CtaBand />
     </>
   );

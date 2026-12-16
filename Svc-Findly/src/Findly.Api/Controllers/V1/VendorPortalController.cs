@@ -1,8 +1,6 @@
 using Asp.Versioning;
-using Findly.Application.Leads.Interfaces;
-using Findly.Application.Listings.Interfaces;
-using Findly.Application.Vendors.Interfaces;
-using Findly.Contracts.Lead.Requests;
+using Findly.Application.Interfaces;
+using Findly.Contracts.Requests;
 using Findly.Domain.Enums;
 using Microsoft.AspNetCore.Mvc;
 

@@ -1,7 +1,7 @@
 using Asp.Versioning;
-using Findly.Application.Reviews.Interfaces;
+using Findly.Application.Interfaces;
 using Findly.Contracts.Common;
-using Findly.Contracts.Review.Requests;
+using Findly.Contracts.Requests;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Findly.Api.Controllers.V1;

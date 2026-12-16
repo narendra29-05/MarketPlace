@@ -3,11 +3,10 @@ using Asp.Versioning;
 using Autofac;
 using Autofac.Extensions.DependencyInjection;
 using AutoMapper;
-using Findly.Api;
 using Findly.Api.Filters;
 using Findly.Api.Middleware;
 using Findly.Application;
-using Findly.Contracts.Listing.Requests;
+using Findly.Contracts.Requests;
 using Findly.Infrastructure;
 using FluentValidation;
 using Microsoft.Data.SqlClient;
@@ -19,7 +18,6 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Host.UseServiceProviderFactory(new AutofacServiceProviderFactory());
 builder.Host.ConfigureContainer<ContainerBuilder>(container =>
 {
-    container.RegisterModule<WebModule>();
     container.RegisterModule<ApplicationModule>();
     container.RegisterModule<InfrastructureModule>();
 

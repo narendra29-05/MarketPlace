@@ -1,4 +1,3 @@
-using Findly.Application.Common.Exceptions;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
 
@@ -25,7 +24,6 @@ public class ExceptionHandlingMiddleware
         {
             var (statusCode, title) = ex switch
             {
-                AuthenticationFailedException => (StatusCodes.Status401Unauthorized, "Authentication failed."),
                 KeyNotFoundException => (StatusCodes.Status404NotFound, "Resource not found."),
                 UnauthorizedAccessException => (StatusCodes.Status403Forbidden, "Access denied."),
                 InvalidOperationException => (StatusCodes.Status409Conflict, "Operation not allowed in the current state."),
