@@ -22,6 +22,18 @@ public class CatalogTests
     }
 
     [Fact]
+    public async Task Seeded_catalog_is_rich()
+    {
+        var client = _factory.CreateClient();
+
+        var response = await client.GetAsync("/api/v1/catalog/listings?pageSize=50");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var json = await response.ReadJsonAsync();
+        Assert.True(json.GetProperty("totalCount").GetInt32() >= 60);
+    }
+
+    [Fact]
     public async Task Search_is_public_and_paged()
     {
         var client = _factory.CreateClient();
