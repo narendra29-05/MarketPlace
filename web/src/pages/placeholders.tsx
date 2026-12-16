@@ -23,10 +23,6 @@ function Placeholder({ title, route, children }: { title: string; route: string;
   );
 }
 
-export function HomePlaceholder() {
-  return <Placeholder title="Find software on evidence" route="/" />;
-}
-
 export function CategoriesPlaceholder() {
   return <Placeholder title="All categories" route="/categories" />;
 }

@@ -5,12 +5,12 @@ import { Footer } from "./components/layout/Footer";
 import { NavBar } from "./components/layout/NavBar";
 import { useCompare } from "./compare";
 import AdminPage from "./pages/Admin";
+import HomePage from "./pages/Home";
 import NotFoundPage from "./pages/NotFound";
 import {
   CategoriesPlaceholder,
   CategoryPlaceholder,
   ComparePlaceholder,
-  HomePlaceholder,
   ProductPlaceholder,
   SearchPlaceholder,
 } from "./pages/placeholders";
@@ -32,7 +32,7 @@ export default function App() {
       <NavBar />
       <main id="main" className="shell-main" tabIndex={-1}>
         <Routes>
-          <Route path="/" element={<HomePlaceholder />} />
+          <Route path="/" element={<HomePage />} />
           <Route path="/categories" element={<CategoriesPlaceholder />} />
           <Route path="/c/:slug" element={<CategoryPlaceholder />} />
           <Route path="/search" element={<SearchPlaceholder />} />
