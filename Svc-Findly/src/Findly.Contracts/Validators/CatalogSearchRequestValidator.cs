@@ -23,5 +23,19 @@ public class CatalogSearchRequestValidator : AbstractValidator<CatalogSearchRequ
         RuleFor(x => x.PricingType)
             .IsInEnum()
             .When(x => x.PricingType.HasValue);
+
+        RuleFor(x => x.MinPrice)
+            .GreaterThanOrEqualTo(0)
+            .When(x => x.MinPrice.HasValue);
+
+        RuleFor(x => x.MaxPrice)
+            .GreaterThanOrEqualTo(0)
+            .When(x => x.MaxPrice.HasValue);
+
+        RuleFor(x => x)
+            .Must(x => x.MinPrice <= x.MaxPrice)
+            .When(x => x.MinPrice.HasValue && x.MaxPrice.HasValue)
+            .WithName("MinPrice")
+            .WithMessage("Minimum price cannot exceed maximum price.");
     }
 }

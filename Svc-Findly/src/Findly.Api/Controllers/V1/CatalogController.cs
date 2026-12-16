@@ -17,6 +17,21 @@ public class CatalogController : ControllerBase
         _catalogService = catalogService;
     }
 
+    [HttpGet("home")]
+    public async Task<IActionResult> GetHome(CancellationToken cancellationToken = default)
+        => Ok(await _catalogService.GetHomeAsync(cancellationToken));
+
+    [HttpGet("categories/{slug}")]
+    public async Task<IActionResult> GetCategoryPage(string slug, CancellationToken cancellationToken = default)
+        => Ok(await _catalogService.GetCategoryPageAsync(slug, cancellationToken));
+
+    [HttpGet("listings/{slug}/alternatives")]
+    public async Task<IActionResult> GetAlternatives(
+        string slug,
+        [FromQuery] int take = 6,
+        CancellationToken cancellationToken = default)
+        => Ok(await _catalogService.GetAlternativesAsync(slug, take, cancellationToken));
+
     [HttpGet("listings")]
     public async Task<IActionResult> Search(
         [FromQuery] CatalogSearchRequest request,

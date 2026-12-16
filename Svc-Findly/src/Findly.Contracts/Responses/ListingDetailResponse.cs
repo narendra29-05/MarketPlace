@@ -1,5 +1,6 @@
 using Findly.Contracts.Responses;
 using Findly.Domain.Enums;
+using Findly.Domain.Repositories;
 
 namespace Findly.Contracts.Responses;
 
@@ -27,6 +28,14 @@ public class ListingDetailResponse
     public decimal ValueForMoneyRating { get; set; }
     public decimal CustomerSupportRating { get; set; }
     public int ReviewCount { get; set; }
+    public decimal? StartingPriceInr { get; set; }
+    public bool IsFeatured { get; set; }
+    public ListingAttributes? Attributes { get; set; }
+    public List<MediaItem> Media { get; set; } = [];
+    public List<FeatureItem> Features { get; set; } = [];
+    public List<PlanItem> Plans { get; set; } = [];
+    public List<string> Integrations { get; set; } = [];
+    public List<int> RatingDistribution { get; set; } = [];
 
     public List<CategoryResponse> Categories { get; set; } = [];
 }

@@ -21,6 +21,8 @@ public class ListingSummaryResponse
     public decimal ValueForMoneyRating { get; set; }
     public decimal CustomerSupportRating { get; set; }
     public int ReviewCount { get; set; }
+    public decimal? StartingPriceInr { get; set; }
+    public bool IsFeatured { get; set; }
 
     public List<CategoryResponse> Categories { get; set; } = [];
 }
