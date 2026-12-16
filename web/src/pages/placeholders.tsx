@@ -23,15 +23,6 @@ function Placeholder({ title, route, children }: { title: string; route: string;
   );
 }
 
-export function CategoriesPlaceholder() {
-  return <Placeholder title="All categories" route="/categories" />;
-}
-
-export function CategoryPlaceholder() {
-  const { slug = "" } = useParams();
-  return <Placeholder title="Category" route={`/c/${slug}`} />;
-}
-
 export function SearchPlaceholder() {
   const [params] = useSearchParams();
   const q = params.get("q");

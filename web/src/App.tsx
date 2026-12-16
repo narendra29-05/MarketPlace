@@ -7,9 +7,9 @@ import { useCompare } from "./compare";
 import AdminPage from "./pages/Admin";
 import HomePage from "./pages/Home";
 import NotFoundPage from "./pages/NotFound";
+import CategoriesPage from "./pages/Categories";
+import CategoryPage from "./pages/Category";
 import {
-  CategoriesPlaceholder,
-  CategoryPlaceholder,
   ComparePlaceholder,
   ProductPlaceholder,
   SearchPlaceholder,
@@ -33,8 +33,8 @@ export default function App() {
       <main id="main" className="shell-main" tabIndex={-1}>
         <Routes>
           <Route path="/" element={<HomePage />} />
-          <Route path="/categories" element={<CategoriesPlaceholder />} />
-          <Route path="/c/:slug" element={<CategoryPlaceholder />} />
+          <Route path="/categories" element={<CategoriesPage />} />
+          <Route path="/c/:slug" element={<CategoryPage />} />
           <Route path="/search" element={<SearchPlaceholder />} />
           <Route path="/p/:slug" element={<ProductPlaceholder />} />
           <Route path="/l/:slug" element={<LegacyListingRedirect />} />

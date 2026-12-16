@@ -2,6 +2,16 @@ import { startingPriceLabel } from "./lib/format";
 
 const API: string = import.meta.env.VITE_API_URL ?? "http://localhost:5250/api/v1";
 
+/** A non-2xx response; `status` lets pages tell "not found" from "could not load". */
+export class ApiError extends Error {
+  readonly status: number;
+  constructor(message: string, status: number) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+  }
+}
+
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   const response = await fetch(`${API}${path}`, {
     ...options,
@@ -20,7 +30,7 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
     } catch {
       /* non-JSON error body */
     }
-    throw new Error(message);
+    throw new ApiError(message, response.status);
   }
 
   if (response.status === 204) return undefined as T;
