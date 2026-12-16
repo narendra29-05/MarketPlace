@@ -16,7 +16,7 @@ import {
   type Vendor,
 } from "../api";
 import { useAuth } from "../auth";
-import { Field, Pager, StatusPill, statusTone } from "../ui";
+import { Field, Pager, StatusPill, statusTone } from "../legacy/ui";
 
 /* ---------- onboarding ---------- */
 
@@ -287,12 +287,12 @@ function NewListingForm({ categories, onCreated }: { categories: Category[]; onC
             ))}
           </select>
         </Field>
-        <Field label="Starting price $/mo (optional)">
+        <Field label="Starting price ₹/mo (optional)">
           <input type="number" min={0} step="0.01" value={form.startingPrice} onChange={e => setForm({ ...form, startingPrice: e.target.value })} />
         </Field>
       </div>
       <div className="form-row">
-        <Field label="Price per user $ (optional)">
+        <Field label="Price per user ₹/mo (optional)">
           <input type="number" min={0} step="0.01" value={form.pricePerUser} onChange={e => setForm({ ...form, pricePerUser: e.target.value })} />
         </Field>
         <Field label="Free trial">
@@ -418,7 +418,7 @@ function ListingsTab() {
                   <td className="actions">
                     {listing.status === 2 && (
                       <>
-                        <Link className="btn btn-ghost btn-sm" to={`/l/${listing.slug}`}>
+                        <Link className="btn btn-ghost btn-sm" to={`/p/${listing.slug}`}>
                           View live
                         </Link>
                         <button className="btn btn-ghost btn-sm" onClick={() => act(listing, "archive")}>

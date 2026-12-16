@@ -1,0 +1,97 @@
+/*
+ * City Lights — design tokens.
+ * The only file in web/src allowed to hold literal colours. Everything else reads these.
+ * Reference: a night satellite photo — warm near-black ground, amber and gold points of light.
+ */
+:root {
+  color-scheme: dark;
+
+  /* ground and surfaces */
+  --ground: #0B0806;
+  --surface-1: #15100B;
+  --surface-2: #1D1710;
+  --surface-3: #262017;
+  --hairline: rgba(255, 196, 112, 0.09);
+  --hairline-strong: rgba(255, 196, 112, 0.18);
+  --scrim: rgba(11, 8, 6, 0.72);
+  --nav-glass: rgba(11, 8, 6, 0.82);
+
+  /* light */
+  --amber: #FFB547;
+  --amber-hover: #FFC46B;
+  --gold: #FFD58A;
+  --ember: #FF7A3D;
+  --sage: #A8D08D;
+  --on-amber: #1A1006;
+
+  /* text */
+  --text: #F5ECDD;
+  --text-muted: #A3937D;
+  --text-faint: #6E6152;
+
+  /* tints (light falling on the ground) */
+  --amber-tint: rgba(255, 181, 71, 0.1);
+  --amber-tint-strong: rgba(255, 181, 71, 0.18);
+  --gold-glow: rgba(255, 213, 138, 0.55);
+  --amber-glow: rgba(255, 181, 71, 0.35);
+  --amber-haze: rgba(255, 181, 71, 0.07);
+  --ember-tint: rgba(255, 122, 61, 0.12);
+  --ember-haze: rgba(255, 122, 61, 0.06);
+  --sage-tint: rgba(168, 208, 141, 0.12);
+  --shadow-deep: rgba(0, 0, 0, 0.55);
+
+  /* logo-tile tones for products without a logo image */
+  --tone-0-bg: #3A2A12;
+  --tone-0-fg: #FFD58A;
+  --tone-1-bg: #3B1E10;
+  --tone-1-fg: #FFB08A;
+  --tone-2-bg: #23301B;
+  --tone-2-fg: #C9E3B6;
+  --tone-3-bg: #33261C;
+  --tone-3-fg: #F5ECDD;
+
+  /* type */
+  --font-display: "Fraunces", "Iowan Old Style", Georgia, serif;
+  --font-ui: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* type scale (major third from 15px body) */
+  --text-xs: 0.75rem;   /* 12 */
+  --text-sm: 0.8125rem; /* 13 */
+  --text-md: 0.9375rem; /* 15 */
+  --text-lg: 1.125rem;  /* 18 */
+  --text-xl: 1.4rem;    /* 22.4 */
+  --text-2xl: 1.75rem;  /* 28 */
+  --text-3xl: 2.2rem;   /* 35 */
+  --text-4xl: 2.75rem;  /* 44 */
+  --text-5xl: clamp(2.75rem, 6vw, 4.25rem);
+
+  /* space (4px base) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 72px;
+  --space-9: 112px;
+
+  /* radius — hierarchy, not one radius for everything */
+  --radius-xs: 4px;   /* chips inside dense rows, kbd */
+  --radius-sm: 8px;   /* controls: buttons, inputs */
+  --radius-md: 14px;  /* cards, panels */
+  --radius-lg: 22px;  /* hero surfaces, drawers */
+  --radius-pill: 999px;
+
+  /* layout */
+  --page-max: 1240px;
+  --page-gutter: clamp(16px, 4vw, 40px);
+  --nav-height: 64px;
+
+  /* motion */
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --dur-fast: 140ms;
+  --dur-med: 240ms;
+  --dur-slow: 2600ms;
+}

@@ -10,7 +10,7 @@ import {
   type Review,
   type Vendor,
 } from "../api";
-import { Pager, StatusPill } from "../ui";
+import { Pager, StatusPill } from "../legacy/ui";
 
 function usePaged<T>(path: string) {
   const [result, setResult] = useState<Paged<T> | null>(null);
