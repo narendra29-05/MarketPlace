@@ -90,32 +90,7 @@ internal sealed class ListingRepository : IListingRepository
 
     public async Task<PagedResult<Listing>> SearchAsync(ListingSearchCriteria criteria, CancellationToken cancellationToken)
     {
-        var where = new StringBuilder("[Status] = @Published");
-
-        if (!string.IsNullOrWhiteSpace(criteria.Search))
-            where.Append("""
-                 AND ([Name] LIKE @Search OR [Tagline] LIKE @Search
-                      OR [ShortDescription] LIKE @Search OR [Description] LIKE @Search)
-                """);
-
-        if (criteria.CategoryId.HasValue || !string.IsNullOrWhiteSpace(criteria.CategorySlug))
-            where.Append("""
-                 AND EXISTS (
-                    SELECT 1 FROM [fin].[ListingCategories] lc
-                    JOIN [fin].[Categories] c ON c.Id = lc.CategoryId
-                    WHERE lc.ListingId = l.Id
-                      AND (@CategoryId IS NULL OR c.Id = @CategoryId)
-                      AND (@CategorySlug IS NULL OR c.Slug = @CategorySlug))
-                """);
-
-        if (criteria.PricingType.HasValue)
-            where.Append(" AND [PricingType] = @PricingType");
-
-        if (criteria.MinRating.HasValue)
-            where.Append(" AND [AverageRating] >= @MinRating");
-
-        if (criteria.HasFreeTrial.HasValue)
-            where.Append(" AND [HasFreeTrial] = @HasFreeTrial");
+        var (where, parameters) = ListingSearchFilter.Build(criteria);
 
         // ORDER BY comes from a fixed switch — never from user-supplied strings.
         var orderBy = criteria.SortBy switch
@@ -135,18 +110,8 @@ internal sealed class ListingRepository : IListingRepository
             OFFSET (@Page - 1) * @PageSize ROWS FETCH NEXT @PageSize ROWS ONLY;
             """;
 
-        var parameters = new
-        {
-            Published = (int)ListingStatus.Published,
-            Search = $"%{criteria.Search?.Trim()}%",
-            criteria.CategoryId,
-            criteria.CategorySlug,
-            PricingType = (int?)criteria.PricingType,
-            criteria.MinRating,
-            criteria.HasFreeTrial,
-            criteria.Page,
-            criteria.PageSize
-        };
+        parameters.Add("Page", criteria.Page);
+        parameters.Add("PageSize", criteria.PageSize);
 
         return await QueryPagedAsync(sql, parameters, criteria.Page, criteria.PageSize);
     }

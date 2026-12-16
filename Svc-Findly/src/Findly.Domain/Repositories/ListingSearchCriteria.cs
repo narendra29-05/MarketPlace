@@ -11,4 +11,10 @@ public sealed record ListingSearchCriteria(
     bool? HasFreeTrial,
     ListingSortBy SortBy,
     int Page,
-    int PageSize);
+    int PageSize,
+    IReadOnlyList<string>? CategorySlugs = null,
+    decimal? MinPrice = null,
+    decimal? MaxPrice = null,
+    int? Deployment = null,
+    int? CompanySize = null,
+    bool? FeaturedOnly = null);
