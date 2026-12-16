@@ -283,7 +283,11 @@ export default function HomePage() {
         )}
 
         {data && data.featured.length > 0 && (
-          <Section id="home-featured" title="Featured" lede="Products their vendors have chosen to feature on Findly.">
+          <Section
+            id="home-featured"
+            title="Featured"
+            lede="Picked by the Findly team for how well they serve Indian businesses. Placement is never paid."
+          >
             <div className="home-rows">
               {data.featured.slice(0, 6).map(listing => (
                 <ListingCard key={listing.id} listing={listing} variant="row" />
@@ -308,11 +312,12 @@ export default function HomePage() {
               ))}
             </ul>
             <div className="home-bayes">
-              <h3 className="home-bayes__title">A few glowing reviews don’t win</h3>
+              <h3 className="home-bayes__title">A few glowing reviews don’t win the grid</h3>
               <p className="muted">
-                On category leaderboards, each product’s rating is blended with its category average as if it had{" "}
-                {PRIOR_WEIGHT} extra average reviews. Ratings with many reviews barely move; ratings with two or three
-                move toward the middle until more people confirm them.
+                Each category page plots its products on a grid. To place a product there, its rating is blended with
+                the category average as if it had {PRIOR_WEIGHT} extra average reviews: the satisfaction score. Ratings
+                with many reviews barely move; ratings with two or three move toward the middle until more people
+                confirm them.
               </p>
               <table className="home-bayes__table">
                 <caption className="visually-hidden">Worked example with a category average of {PRIOR}</caption>
@@ -320,7 +325,7 @@ export default function HomePage() {
                   <tr>
                     <th scope="col">Reviews</th>
                     <th scope="col">Average</th>
-                    <th scope="col">Leaderboard score</th>
+                    <th scope="col">Grid satisfaction score</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -337,7 +342,8 @@ export default function HomePage() {
                 </tbody>
               </table>
               <p className="home-bayes__note muted">
-                Example category average {PRIOR}. Reviews count only after a moderator has read and approved them.
+                Example category average {PRIOR}. Top rated, above, lists the highest plain averages among products
+                with at least three reviews. Reviews count only after a moderator has read and approved them.
               </p>
             </div>
           </div>
