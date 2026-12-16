@@ -47,7 +47,7 @@ const firstNames = ['Aarav','Vihaan','Aditya','Arjun','Rohan','Karthik','Siddhar
 const lastNames = ['Sharma','Verma','Iyer','Nair','Menon','Reddy','Naidu','Patel','Shah','Mehta','Joshi','Kulkarni','Deshmukh','Patil','Gupta','Agarwal','Bansal','Khanna','Kapoor','Malhotra','Singh','Kaur','Chatterjee','Banerjee','Das','Mukherjee','Bose','Pillai','Krishnan','Subramanian','Rao','Hegde','Shetty','Bhat','Chauhan','Thakur','Mishra','Tiwari','Pandey','Saxena','Ansari','Khan','Qureshi','Fernandes','Dsouza','Gill','Sethi','Bhatia','Jain','Goyal'];
 const cities = ['Mumbai','Pune','Bengaluru','Hyderabad','Chennai','Delhi','Gurugram','Noida','Kolkata','Ahmedabad','Surat','Jaipur','Lucknow','Indore','Kochi','Coimbatore','Chandigarh','Nagpur','Vadodara','Bhubaneswar'];
 const bizTypes = ['logistics company','textile exporter','chain of retail stores','digital marketing agency','CA firm','IT services company','pharma distributor','coaching institute','D2C brand','manufacturing unit','real-estate consultancy','hospital group','FMCG distributor','NBFC','travel company','packaging manufacturer','solar installer','e-commerce startup','staffing firm','construction company','restaurant chain','auto-components supplier','edtech startup','consulting firm'];
-const roles = ['Founder','Operations Manager','Finance Controller','IT Manager','Head of Sales','HR Manager','Marketing Lead','Business Analyst','Director','Customer Success Lead','Admin Manager','Co-founder','Project Manager','Accounts Head'];
+const roles = ['founder','operations manager','finance controller','IT manager','head of sales','HR manager','marketing lead','business analyst','director','customer success lead','admin manager','co-founder','project manager','accounts head'];
 const teamSizes = ['a 12-person','a 25-person','a 40-person','a 60-person','a 120-person','a 200-person','a 350-person','a 5-person','an 18-person','a 75-person'];
 
 function featuresFor(prod) {
@@ -141,16 +141,32 @@ products.forEach((p, i) => {
 });
 
 // ---------- review synthesis ----------
-const posTitle = ['Does exactly what we needed', 'Solid tool, great support', 'Our team adopted it in days', 'Worth every rupee', 'Replaced three spreadsheets for us', 'Best decision this year', 'Simple, fast and reliable', 'Finally something built for Indian businesses', 'Easy to set up and easy to love', 'Real time saver for the whole team', 'Great value for growing teams', 'Smooth rollout, happy users', 'Reliable and well supported', 'Cleaner than our old system', 'Highly recommended for SMEs'];
-const midTitle = ['Good, but not perfect', 'Does the job with a few gaps', 'Decent value, rough edges', 'Useful once you get past setup', 'Solid basics, missing some extras', 'Works well for small teams', 'Promising but needs polish', 'Mixed feelings after six months'];
-const negTitle = ['Disappointed after the first quarter', 'Too many limitations for the price', 'Support was slow to respond', 'Not ready for our scale', 'Setup was harder than promised', 'Expected more at this price', 'Frequent glitches hurt adoption'];
+const titleCounts = new Map();
+const TITLE_CAP = 11;
+const posTitle = ['Does exactly what we needed', 'Solid tool, great support', 'Our team adopted it in days', 'Worth every rupee', 'Replaced three spreadsheets for us', 'Best decision we made this year', 'Simple, fast and reliable', 'Easy to set up and easy to love', 'Real time saver for the whole team', 'Great value for growing teams', 'Smooth rollout, happy users', 'Reliable and well supported', 'Cleaner than our old system', 'Highly recommended for SMEs', 'Gets better the more we use it', 'No more chasing people for updates', 'Paid for itself within a quarter', 'A pleasant surprise from a local vendor', 'Exactly the right size for our team', 'Rock solid for the last year', 'Our go-to tool every morning', 'Onboarding took one afternoon', 'Great fit for a growing Indian business', 'Finally, one place for everything', 'Impressive for the price', 'Support that actually listens', 'Fewer errors, fewer late nights', 'We should have switched sooner', 'Clear upgrade over our old process', 'Does the basics brilliantly', 'Feels built for how we work', 'Quietly became indispensable', 'Strong product, steady updates', 'Easy win for our operations team', 'Delivers on the demo promises', 'Management finally gets real visibility', 'Practical, quick and dependable', 'Happy customer after 12 months', 'Nothing flashy, everything works', 'Good enough that we renewed early'];
+const posTitleP = [(p) => `Why we chose ${p}`, (p) => `${p} has earned its place`, (p) => `${p} made our month-end easier`, (p) => `Happy with ${p} so far`, (p) => `${p} just works`];
+const midTitle = ['Good, but not perfect', 'Does the job with a few gaps', 'Decent value, rough edges', 'Useful once you get past setup', 'Solid basics, missing some extras', 'Works well for small teams', 'Promising but needs polish', 'Mixed feelings after six months', 'Fine for now, watching the roadmap', 'Capable, though not effortless', 'Good core, patchy extras', 'Better than spreadsheets, not by miles', 'Okay value, average polish', 'Reasonable choice with trade-offs', 'Works, but we expected a little more', 'Fair tool with a learning curve'];
+const midTitleP = [(p) => `${p}: good in places`, (p) => `${p} is fine, not fantastic`];
+const negTitle = ['Disappointed after the first quarter', 'Too many limitations for the price', 'Support was slow to respond', 'Not ready for our scale', 'Setup was harder than promised', 'Expected more at this price', 'Frequent glitches hurt adoption', 'Did not fit our workflow', 'Would not buy again', 'Demo looked better than reality', 'Too much manual work still', 'Hard to recommend right now', 'Reliability issues in daily use', 'Gave up after three months'];
+const negTitleP = [(p) => `${p} did not work out for us`, (p) => `Left ${p} after a rocky trial`];
+// keyed by category group index
+const groupTitles = [
+  { pos: ['Our pipeline finally has a single owner', 'Follow-ups no longer slip through', 'Campaign reporting we can show the boss', 'Leads are captured and nurtured automatically'], mid: ['Great for leads, thin on reporting', 'Good outreach tools, average analytics'], neg: ['Campaign deliverability was a letdown', 'Sales team stopped using it'] },
+  { pos: ['GST filing stopped being stressful', 'Month-end close in half the time', 'Payroll runs without drama now', 'Our CA is happy and so are we'], mid: ['Compliance is solid, reports are basic', 'Good books, clunky reconciliation'], neg: ['Reconciliation errors cost us time', 'Compliance updates arrive late'] },
+  { pos: ['HR work moved off WhatsApp at last', 'Leave and attendance are painless now', 'Hiring pipeline is finally visible', 'Employees actually use the self-service app'], mid: ['Good core HR, limited reviews module', 'Handy for attendance, light on analytics'], neg: ['Employee app is too slow', 'Shift rules did not match our policy'] },
+  { pos: ['Projects now ship on time', 'Our godown stock finally matches the books', 'Dispatch is smoother than ever', 'Plant and office finally see the same numbers'], mid: ['Strong tracking, weaker integrations', 'Works for us, though setup was long'], neg: ['Stock counts drifted from reality', 'Implementation dragged on for months'] },
+  { pos: ['Customers get answers faster now', 'Tickets stopped slipping through the cracks', 'Chat converts more visitors than expected', 'Feedback finally reaches the right people'], mid: ['Good inbox, average automation', 'Helpful for support, needs better bots'], neg: ['Tickets still fall through the cracks', 'Chat widget slowed our site'] },
+  { pos: ['Feels safe and barely slows our laptops', 'Restores worked first time, every time', 'Meetings hold up even on 4G', 'Team passwords are finally under control'], mid: ['Protective but a bit heavy on old machines', 'Good security, clunky admin console'], neg: ['Agent slowed down our older PCs', 'Connection dropped in important calls'] },
+];
 const ctxOpen = [
-  (c) => `We are ${c.team} ${c.biz} based in ${c.city}, and I handle this as ${c.role.toLowerCase()}.`,
-  (c) => `As ${c.role.toLowerCase()} at ${c.team} ${c.biz} in ${c.city}, I evaluated several options before picking this.`,
+  (c) => `We are ${c.team} ${c.biz} based in ${c.city}, and I handle this as ${c.role}.`,
+  (c) => `As ${c.role} at ${c.team} ${c.biz} in ${c.city}, I evaluated several options before picking this.`,
   (c) => `I run things at ${c.team} ${c.biz} in ${c.city}. We have been using it for ${c.months} months now.`,
   (c) => `Our ${c.biz} in ${c.city} switched to this about ${c.months} months ago.`,
-  (c) => `Speaking as ${c.role.toLowerCase()} of ${c.team} ${c.biz}: we moved over from spreadsheets and it has been ${c.pos ? 'a clear upgrade' : 'a mixed journey'}.`,
+  (c) => `Speaking as the ${c.role} of ${c.team} ${c.biz}: we moved over from spreadsheets and it has been ${c.pos ? 'a clear upgrade' : 'a mixed journey'}.`,
   (c) => `We tried it after a recommendation from another ${c.biz} owner in ${c.city}.`,
+  (c) => `I am the ${c.role} at ${c.team} ${c.biz} in ${c.city}, and this was my call to make.`,
+  (c) => `After ${c.months} months with it at our ${c.biz}, here is my honest take.`,
 ];
 const posProd = [
   (p) => `${p.name} has become part of our daily routine and the team rarely needs reminders to use it.`,
@@ -158,39 +174,68 @@ const posProd = [
   (p) => `${p.name} gives us visibility we never had before, and management actually opens the reports.`,
   (p) => `Compared with the tools we trialled earlier, ${p.name} feels designed for how Indian companies really work.`,
   (p) => `The interface of ${p.name} is clean enough that new joiners find their way around without help.`,
+  (p) => `We shortlisted four products and ${p.name} won on simplicity and price.`,
 ];
 const midProd = [
   (p) => `${p.name} covers the basics well, though we had to work around a few things.`,
   (p) => `${p.name} is a reasonable choice if your needs are fairly standard.`,
   (p) => `After the initial setup, ${p.name} runs smoothly, but getting there took more effort than the demo suggested.`,
   (p) => `${p.name} is good in places and average in others.`,
+  (p) => `Some of our team love ${p.name}, others still keep a spreadsheet on the side.`,
 ];
 const negProd = [
   (p) => `We wanted to like ${p.name}, but it never quite fit the way our team works.`,
   (p) => `${p.name} looked great in the demo, but day-to-day use exposed several gaps.`,
   (p) => `Our experience with ${p.name} has been frustrating more often than not.`,
+  (p) => `We gave ${p.name} a fair trial and kept running into the same problems.`,
 ];
-const featPos = [(f) => `The ${f.toLowerCase()} is the standout for us.`, (f) => `We use ${f.toLowerCase()} every single day and it works reliably.`, (f) => `${f} saved us hours each week compared with our earlier process.`, (f) => `${f} is genuinely well thought out.`, (f) => `Their ${f.toLowerCase()} is better than what we saw in pricier tools.`];
-const featMid = [(f) => `${f} works, but it is quite basic.`, (f) => `${f} could use more options; it does the minimum for now.`, (f) => `We use ${f.toLowerCase()} regularly, though it takes some patience to configure.`];
-const featNeg = [(f) => `${f} is unreliable and we ended up doing it manually.`, (f) => `${f} does not behave the way the documentation says.`, (f) => `We had repeated issues with ${f.toLowerCase()}.`];
+// Feature sentences use the feature name verbatim and avoid verb agreement with singular/plural.
+const featPos = [(f) => `When it comes to ${f}, the product delivers.`, (f) => `Among the things we use most: ${f}, which has been dependable.`, (f) => `${f} deserves a mention, since it saved us hours every week.`, (f) => `One reason we chose it was ${f}, and it has lived up to that.`, (f) => `We lean on ${f} daily and it has never let us down.`];
+const featMid = [(f) => `On ${f}: it works, but it is quite basic.`, (f) => `Regarding ${f}, there is room for more options; it covers the minimum today.`, (f) => `We use ${f} regularly, though it takes some patience to configure.`];
+const featNeg = [(f) => `Around ${f}, we had repeated problems and ended up working manually.`, (f) => `On ${f}, the behaviour did not match the documentation.`, (f) => `${f} was the area where we hit the most issues.`];
 const supportSent = {
-  pos: ['Support replies within a few hours and actually solves the problem.', 'Their support team even helped us import our old data over a weekend.', 'We got a dedicated person for onboarding, which made a big difference.', 'Support understands Indian compliance questions, which is rare.', 'Tickets are answered fast, usually on the same day.'],
-  mid: ['Support is friendly but sometimes takes a day or two to reply.', 'Support is fine for simple questions; complex ones take a few rounds.', 'Documentation is decent, but we needed support for the harder setup steps.'],
-  neg: ['Support took several days to respond to our critical issue.', 'We were bounced between support agents with no clear resolution.', 'Support promises are not matched by actual response times.'],
+  pos: ['Support replies within a few hours and actually solves the problem.', 'Their support team even helped us import our old data over a weekend.', 'We got a dedicated person for onboarding, which made a big difference.', 'Support understands Indian compliance questions, which is rare.', 'Tickets are answered fast, usually on the same day.', 'The support engineers speak Hindi and English, which our staff appreciate.', 'A quick call with their team sorted out our configuration in minutes.', 'Even on the free plan, support never made us feel like second-class customers.'],
+  mid: ['Support is friendly but sometimes takes a day or two to reply.', 'Support is fine for simple questions; complex ones take a few rounds.', 'Documentation is decent, but we needed support for the harder setup steps.', 'Support is helpful on weekdays but hard to reach on weekends.'],
+  neg: ['Support took several days to respond to our critical issue.', 'We were bounced between support agents with no clear resolution.', 'Support promises are not matched by actual response times.', 'Escalations disappear into a queue and we rarely heard back.'],
 };
 const valueSent = {
-  pos: ['For the price, it is hard to beat.', 'The pricing is fair for what we get, and renewal was painless.', 'Pricing is transparent with no nasty surprises at renewal.', 'We saved money compared with our previous vendor.'],
+  pos: ['For the price, it is hard to beat.', 'The pricing is fair for what we get, and renewal was painless.', 'Pricing is transparent with no nasty surprises at renewal.', 'We saved money compared with our previous vendor.', 'The annual plan worked out cheaper than what we spent on separate tools.'],
   mid: ['Pricing is acceptable, though add-ons push the cost up.', 'It is fairly priced, but the better features sit in higher plans.', 'Value is okay for small teams, less so as you add users.'],
   neg: ['For what we pay, we expected a lot more.', 'Add-on charges made the real cost much higher than the quote.', 'Renewal pricing jumped, which we did not anticipate.'],
 };
-const closePos = ['Would happily recommend it to other Indian SMEs.', 'We have already renewed for another year.', 'Looking forward to the upcoming roadmap items.', 'Five stars from our entire team.', 'If you are shortlisting tools, put this on the list.'];
-const closeMid = ['Fine for now, and we will reassess at renewal.', 'Worth a trial before you commit.', 'Would recommend it for smaller teams.', 'We are watching how the next few releases go.'];
+const closePos = ['Would happily recommend it to other Indian SMEs.', 'We have already renewed for another year.', 'Looking forward to the upcoming roadmap items.', 'Five stars from our entire team.', 'If you are shortlisting tools, put this on the list.', 'We have since recommended it to two other companies in our network.', 'Our only wish is that we had moved earlier.'];
+const closeMid = ['Fine for now, and we will reassess at renewal.', 'Worth a trial before you commit.', 'Would recommend it for smaller teams.', 'We are watching how the next few releases go.', 'Three stars today, and it could be four with a few fixes.'];
 const closeNeg = ['We are evaluating alternatives.', 'Cannot recommend it for larger teams yet.', 'Hopefully the vendor fixes these issues soon.', 'We expect to move to another tool at renewal.'];
-const prosBank = ['Easy to set up', 'Clean, intuitive interface', 'Good value for money', 'Responsive support', 'Strong mobile app', 'Reliable performance', 'Powerful reporting', 'GST compliance built in', 'Flexible customisation', 'Quick onboarding', 'Works with Tally and WhatsApp', 'Regular product updates', 'Great for small teams', 'Helpful documentation', 'Regional language support'];
-const consBank = ['Reporting could be more flexible', 'Mobile app lacks some features', 'Steep learning curve for advanced options', 'Some integrations are paid add-ons', 'Occasional slowness with large data', 'Limited customisation on lower plans', 'Support slower on weekends', 'No on-premise option', 'Export options are limited', 'Notifications can be noisy', 'Pricing jumps between plans', 'Needs better bulk-import tools'];
+// Category-group-specific body sentences and pros/cons (index = category group)
+const groupBody = [
+  { pos: ['Our reps update every deal on their phones, so Monday pipeline reviews take ten minutes.', 'Lead response time dropped sharply once WhatsApp follow-ups were automated.', 'Campaign results are tied to actual revenue, which our founders appreciate.'], mid: ['Contact and lead handling is strong, but marketing reports feel basic.', 'Email deliverability is fine, though list cleaning tools could be better.'], neg: ['Lead data went missing after an import and recovery took days.', 'Our campaigns landed in spam far more often than we were told to expect.'] },
+  { pos: ['GST returns now take minutes instead of two days of back-and-forth with our CA.', 'Bank reconciliation matches most entries automatically, so month-end is calm.', 'Payslips, PF and ESI filings are generated without manual fixes.'], mid: ['Compliance features are good, but custom reports need an export to Excel.', 'Reconciliation works, though matching rules need regular tuning.'], neg: ['Several GST reports needed manual correction before filing.', 'Bank feeds broke twice around quarter-end.'] },
+  { pos: ['Employees apply for leave and download payslips from their phones, so HR gets far fewer calls.', 'Our recruiters see every candidate stage at a glance, which cut time-to-hire.', 'Biometric and mobile attendance both sync into payroll without clean-up.'], mid: ['The core HR records are solid, but performance reviews feel limited.', 'Attendance capture is reliable; shift swaps are awkward.'], neg: ['Biometric sync failed for our factory shift and attendance had to be fixed by hand.', 'The candidate pipeline became slow once we crossed a few thousand applicants.'] },
+  { pos: ['Everyone can see who owns which task, so status meetings are shorter.', 'Stock levels across our godowns finally match what is on the shelf.', 'Technicians get job details on their phones and close tickets on site.'], mid: ['Planning views are good, though third-party integrations take effort.', 'Warehouse screens are clear, but barcode setup was fiddly.'], neg: ['Stock counts drifted out of sync with our accounts after a few weeks.', 'Implementation took far longer than the plan we were given.'] },
+  { pos: ['Average first-response time to customers has dropped noticeably.', 'Customers rate us higher now that every conversation lands in one shared inbox.', 'Survey responses flow into dashboards our managers actually read.'], mid: ['The shared inbox is excellent, but chatbot flows are limited.', 'Surveys look polished; analysis options are basic.'], neg: ['Chats occasionally got assigned to the wrong agent and customers waited.', 'Survey export broke when we crossed a few thousand responses.'] },
+  { pos: ['The agent barely registers on our older laptops, which was our main worry.', 'Restoring a deleted folder took a couple of minutes during an audit scare.', 'Meetings stay stable on 4G, even for our field teams.', 'Offboarding a leaver is now a single click for credentials and access.'], mid: ['Protection feels strong, but the admin console takes time to learn.', 'Call quality is good on office networks and uneven on mobile data.'], neg: ['The agent slowed down our older machines noticeably.', 'Restores were slower than the marketing suggested.'] },
+];
+const groupPros = [['Easy pipeline setup', 'WhatsApp integration', 'Good lead capture', 'Helpful automation'], ['GST filing built in', 'Fast reconciliation', 'Clear financial reports', 'Statutory compliance'], ['Employee self-service app', 'Easy leave tracking', 'Quick onboarding of new joiners', 'Good biometric support'], ['Clear task ownership', 'Multi-warehouse stock', 'Offline mobile app', 'Useful dashboards'], ['Shared inbox', 'Fast first response', 'Helpful canned replies', 'Easy survey builder'], ['Light on system resources', 'Reliable restores', 'Stable video quality', 'Simple admin controls']];
+const groupCons = [['Reporting could go deeper', 'Import tool is fiddly', 'Template library is small'], ['Some reports need Excel clean-up', 'Reconciliation rules need tuning', 'Multi-entity setup is complex'], ['Shift swaps are awkward', 'Review module is basic', 'Slow with very large headcount'], ['Barcode setup takes effort', 'Few third-party integrations', 'Planning views lack customisation'], ['Chatbot flows are limited', 'Analytics are basic', 'Occasional routing mistakes'], ['Admin console takes learning', 'Heavy on very old machines', 'Weak on poor mobile networks']];
+const prosBank = ['Easy to set up', 'Clean, intuitive interface', 'Good value for money', 'Responsive support', 'Strong mobile app', 'Reliable performance', 'Powerful reporting', 'Flexible customisation', 'Quick onboarding', 'Works with Tally and WhatsApp', 'Regular product updates', 'Great for small teams', 'Helpful documentation', 'Regional language support'];
+const consBank = ['Reporting could be more flexible', 'Mobile app lacks some features', 'Steep learning curve for advanced options', 'Some integrations are paid add-ons', 'Occasional slowness with large data', 'Limited customisation on lower plans', 'Support slower on weekends', 'Export options are limited', 'Notifications can be noisy', 'Pricing jumps between plans', 'Needs better bulk-import tools'];
+
+function pickTitle(tone, p, g) {
+  const generic = tone === 'pos' ? posTitle : tone === 'mid' ? midTitle : negTitle;
+  const pt = (tone === 'pos' ? posTitleP : tone === 'mid' ? midTitleP : negTitleP).map((fn) => fn(p.name));
+  const pool = [...generic, ...groupTitles[g][tone], ...pt];
+  const open = pool.filter((t) => (titleCounts.get(t) || 0) < TITLE_CAP);
+  const t = open.length ? pick(open) : pool.reduce((a, b) => ((titleCounts.get(a) || 0) <= (titleCounts.get(b) || 0) ? a : b));
+  titleCounts.set(t, (titleCounts.get(t) || 0) + 1);
+  return t;
+}
 
 function makeReview(p, user, usedBodies) {
-  const overall = clamp(Math.round(p.q + gauss() * 0.75), 1, 5);
+  const g = catBySlug[p.cats[0]].group;
+  let overall = clamp(Math.round(p.q + gauss() * 0.75), 1, 5);
+  if (overall <= 2 && rnd() < (p.q < 3.9 ? 0.55 : 0.25)) overall = 1;
+  else if (p.q < 3.9 && overall === 3 && rnd() < 0.08) overall = 1;
+  if (p.q < 4.0) { const x = rnd(); if (x < 0.09) overall = 1; else if (x < 0.19) overall = 2; }
   const dim = () => clamp(overall + pick([-1, 0, 0, 0, 1]), 1, 5);
   const tone = overall >= 4 ? 'pos' : overall === 3 ? 'mid' : 'neg';
   const ctx = { team: pick(teamSizes), biz: pick(bizTypes), city: pick(cities), role: pick(roles), months: ri(3, 30), pos: tone === 'pos' };
@@ -199,8 +244,10 @@ function makeReview(p, user, usedBodies) {
   const fBank = tone === 'pos' ? featPos : tone === 'mid' ? featMid : featNeg;
   let body;
   for (let tries = 0; tries < 20; tries++) {
-    const parts = [pick(ctxOpen)(ctx), pick(prodBank)(p), fBank[Math.floor(rnd() * fBank.length)](feats[0])];
-    if (rnd() < 0.7) parts.push(pick(fBank)(feats[1]));
+    const [t1, t2] = sample([...fBank.keys()], 2);
+    const parts = [pick(ctxOpen)(ctx), pick(prodBank)(p), fBank[t1](feats[0]), pick(groupBody[g][tone])];
+    if (rnd() < 0.65) parts.push(fBank[t2](feats[1]));
+    if (rnd() < 0.5) parts.push(`We handle roughly ${ri(20, 400)} ${catBySlug[p.cats[0]].entity.toLowerCase()} a month through it.`);
     parts.push(pick(supportSent[tone]));
     if (rnd() < 0.75) parts.push(pick(valueSent[tone]));
     parts.push(pick(tone === 'pos' ? closePos : tone === 'mid' ? closeMid : closeNeg));
@@ -208,12 +255,11 @@ function makeReview(p, user, usedBodies) {
     if (!usedBodies.has(body)) break;
   }
   usedBodies.add(body);
-  const title = pick(tone === 'pos' ? posTitle : tone === 'mid' ? midTitle : negTitle);
   const nPros = tone === 'neg' ? ri(1, 2) : ri(2, 3), nCons = tone === 'pos' ? ri(1, 2) : ri(2, 3);
-  const pros = sample(prosBank, nPros).join('\n');
-  const cons = sample(consBank, nCons).join('\n');
+  const pros = [...sample(groupPros[g], 1), ...sample(prosBank, nPros - 1)].join('\n');
+  const cons = [...sample(groupCons[g], 1), ...sample(consBank, nCons - 1)].join('\n');
   return {
-    overall, features: dim(), value: dim(), support: dim(), title, body, pros, cons,
+    overall, features: dim(), value: dim(), support: dim(), title: pickTitle(tone, p, g), body, pros, cons,
     created: fmtDate(randDate(SEED_START, SEED_END)),
   };
 }
@@ -493,3 +539,8 @@ products.forEach((p, i) => {
 
 console.log(`SQL: ${sqlOut.join(' + ')}`);
 console.log(`vendors=${vendors.length} categories=${categories.length} products=${products.length} reviews=${reviews.length} reviewers=${uRows.length} logos=${readdirSync(logoDir).length} shots=${readdirSync(shotDir).length}`);
+{
+  const dist = [0, 0, 0, 0, 0, 0];
+  reviews.forEach((r) => dist[r.overall]++);
+  console.log(`titles distinct=${titleCounts.size} max-frequency=${Math.max(...titleCounts.values())} rating distribution 1..5=${dist.slice(1).join('/')}`);
+}
